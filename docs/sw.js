@@ -1,4 +1,4 @@
-const CACHE_NAME = "eam-github-pwa-v1";
+const CACHE_NAME = "eam-app-shell-v2";
 const ASSETS = [
   "./",
   "./index.html",

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>East Africa Music (EAM) — GitHub PWA</title>
+  <title>East Africa Music (EAM)</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#070b14" />
   <link rel="icon" type="image/svg+xml" href="./static/icons/eam-icon.svg" />
@@ -93,7 +93,7 @@
         <div class="logo">EAM</div>
         <div>
           <div style="font-weight:800;font-size:1.1rem;">East Africa Music</div>
-          <div style="font-size:.72rem;color:#94a3b8;">GitHub Pages PWA • Offline Saved Picks</div>
+          <div style="font-size:.72rem;color:#94a3b8;">Bongo • Swahili • Central Cee • Drill • Worship</div>
         </div>
       </div>
       <button id="installBtn" class="btn-install" onclick="installPWA()">Install App</button>
@@ -120,8 +120,9 @@
   </div>
 
   <div class="grid" id="grid"></div>
+
   <script>
-    const STORAGE_KEY = "eam_github_saved_v1";
+    const STORAGE_KEY = "eam_app_saved_v2";
     let deferredPrompt = null;
     let activeTab = "feed";
     let activeCat = "all";
