@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>East Africa Music (EAM)</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#070b14" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #070b14;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .box {
+      max-width: 380px;
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 20px;
+      padding: 28px 22px;
+    }
+    .logo {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #10b981, #f59e0b, #ef4444);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.35rem;
+      color: #070b14;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.3rem; }
+    p { margin: 0 0 18px; color: #94a3b8; font-size: 0.88rem; }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #070b14;
+      color: #f8fafc;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #042f2e;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="logo">EAM</div>
+    <h1>East Africa Music</h1>
+    <p>Bongo • Swahili • Central Cee • Drill • Worship</p>
+    <input id="serverUrl" type="url" value="http://127.0.0.1:5000" />
+    <button onclick="launchEAM()">Open EAM Player</button>
+  </div>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+    function launchEAM() {
+      const target = document.getElementById("serverUrl").value.trim() || "http://127.0.0.1:5000";
+      window.location.href = target;
+    }
+  </script>
+</body>
+</html>

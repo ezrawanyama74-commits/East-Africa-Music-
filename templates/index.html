@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>East Africa Music (EAM) — Endless Audio & Offline</title>
+  <link rel="manifest" href="/manifest.json?v=10" />
+  <meta name="theme-color" content="#070b14" />
+  <link rel="icon" type="image/svg+xml" href="/static/icons/eam-icon.svg" />
+  <style>
+    :root {
+      --bg:#070b14; --surface:#0f172a; --card:#131d31;
+      --border:rgba(148,163,184,.2); --text:#f8fafc; --muted:#94a3b8;
+      --gold:#f59e0b; --green:#10b981; --sky:#38bdf8; --rose:#fb7185;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+    header {
+      position:sticky; top:0; z-index:20;
+      background:rgba(7,11,20,.96); backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--border); padding:12px 14px;
+    }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .logo {
+      width:42px; height:42px; border-radius:11px;
+      background:linear-gradient(135deg,#10b981,#f59e0b,#ef4444);
+      display:grid; place-items:center; font-weight:900; color:#070b14; flex-shrink:0;
+    }
+    .btn-install {
+      display:none; padding:7px 12px; border-radius:9px; border:1px solid rgba(16,185,129,.45);
+      background:rgba(16,185,129,.16); color:#6ee7b7; font-weight:800; font-size:.78rem; cursor:pointer;
+    }
+    .btn-install.visible { display:inline-block; }
+    .search { display:flex; gap:8px; }
+    input {
+      flex:1; padding:10px 12px; border-radius:10px;
+      border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:.92rem;
+    }
+    .btn-go {
+      padding:10px 15px; border:none; border-radius:10px;
+      background:var(--green); color:#042f2e; font-weight:800; cursor:pointer;
+    }
+    .bar { padding:10px 14px 4px; display:flex; flex-direction:column; gap:8px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; }
+    .tab {
+      padding:8px 14px; border-radius:9px; border:1px solid var(--border);
+      background:var(--surface); color:var(--muted); font-weight:700; cursor:pointer; font-size:.86rem;
+    }
+    .tab.active { background:var(--gold); color:#111827; border-color:transparent; }
+    .sync-box {
+      background:var(--surface); border:1px solid var(--border); border-radius:12px;
+      padding:10px 12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .sync-status { font-size:.78rem; color:var(--muted); display:flex; align-items:center; gap:7px; flex:1; min-width:200px; }
+    .sync-actions { display:flex; gap:8px; }
+    .btn-start, .btn-stop {
+      padding:8px 12px; border-radius:8px; border:none; font-weight:800; font-size:.78rem; cursor:pointer;
+    }
+    .btn-start { background:var(--green); color:#042f2e; }
+    .btn-stop { background:rgba(251,113,133,.18); color:var(--rose); border:1px solid rgba(251,113,133,.4); }
+    .cats { display:flex; flex-wrap:wrap; gap:6px; }
+    .cat {
+      padding:6px 12px; border-radius:999px; border:1px solid var(--border);
+      background:var(--surface); color:var(--muted); font-size:.78rem; font-weight:600; cursor:pointer;
+    }
+    .cat.active { border-color:var(--green); color:var(--text); background:rgba(16,185,129,.14); }
+    .grid {
+      padding:12px 14px 20px;
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px;
+    }
+    .sentinel { padding:14px 14px 145px; text-align:center; color:var(--muted); font-size:.82rem; }
+    .card {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:14px; overflow:hidden; display:flex; flex-direction:column;
+    }
+    .card.busy { border-color:var(--green); animation:pulseGlow 1.2s ease-in-out infinite; }
+    @keyframes pulseGlow {
+      0%,100% { box-shadow:0 0 0 0 rgba(16,185,129,.3); }
+      50% { box-shadow:0 0 0 6px rgba(16,185,129,0); }
+    }
+    .thumb { position:relative; aspect-ratio:1/1; background:#050811; }
+    .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .dur {
+      position:absolute; top:8px; right:8px;
+      background:rgba(7,11,20,.88); color:var(--green);
+      font-size:.7rem; font-weight:800; padding:3px 8px; border-radius:999px;
+    }
+    .saved-tag {
+      position:absolute; top:8px; left:8px;
+      background:rgba(16,185,129,.22); border:1px solid rgba(16,185,129,.5); color:#6ee7b7;
+      font-size:.68rem; font-weight:800; padding:3px 8px; border-radius:999px;
+    }
+    .body { padding:12px; display:flex; flex-direction:column; gap:8px; flex:1; }
+    .title { font-weight:700; font-size:.95rem; }
+    .artist { color:var(--muted); font-size:.82rem; }
+    .links { display:flex; flex-wrap:wrap; gap:5px; }
+    .links a {
+      font-size:.7rem; color:#e2e8f0; text-decoration:none;
+      border:1px solid var(--border); padding:4px 7px; border-radius:6px;
+    }
+    .dl-meter {
+      display:none; height:6px; width:100%; border-radius:999px;
+      background:rgba(148,163,184,.16); overflow:hidden;
+    }
+    .dl-meter.active { display:block; }
+    .dl-bar {
+      height:100%; width:40%; border-radius:999px;
+      background:linear-gradient(90deg,var(--green),var(--gold),var(--sky));
+      animation:slideAnim 1s ease-in-out infinite;
+    }
+    @keyframes slideAnim {
+      0% { transform:translateX(-110%); }
+      100% { transform:translateX(260%); }
+    }
+    .spinner {
+      display:inline-block; width:12px; height:12px; border-radius:50%;
+      border:2px solid currentColor; border-right-color:transparent;
+      animation:spin .7s linear infinite; vertical-align:-2px; margin-right:5px;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .actions { display:flex; gap:8px; margin-top:auto; padding-top:4px; }
+    .btn-play, .btn-save {
+      flex:1; text-align:center; border-radius:8px;
+      font-weight:800; font-size:.8rem; padding:10px 8px; cursor:pointer; border:none;
+    }
+    .btn-play {
+      background:rgba(56,189,248,.2); color:var(--sky);
+      border:1px solid rgba(56,189,248,.42);
+    }
+    .btn-save { background:var(--green); color:#042f2e; }
+    .dock {
+      display:none; position:fixed; bottom:0; left:0; right:0; z-index:40;
+      background:#0f172a; border-top:1px solid var(--border); padding:10px 14px;
+    }
+    .dock.open { display:block; }
+    .dock-meta { font-size:.74rem; color:var(--muted); margin-top:4px; }
+    audio { width:100%; border-radius:8px; background:#000; margin-top:6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div class="brand">
+        <div class="logo">EAM</div>
+        <div>
+          <div style="font-weight:800;font-size:1.1rem;">East Africa Music</div>
+          <div style="font-size:.72rem;color:#94a3b8;">Endless Audio Feed • Continuous Latest Scrape • Offline</div>
+        </div>
+      </div>
+      <button id="installBtn" class="btn-install" onclick="installPWA()">Install App</button>
+    </div>
+    <form class="search" onsubmit="searchNow(event)">
+      <input id="q" type="search" placeholder="Search artist, Bongo, Drill, Worship..." />
+      <button class="btn-go" type="submit">Search</button>
+    </form>
+  </header>
+
+  <div class="bar">
+    <div class="tabs">
+      <button id="tAudio" class="tab active" onclick="setView('audio')">Audio Stream</button>
+      <button id="tOffline" class="tab" onclick="setView('offline')">Offline Audio (<span id="libCount">0</span>)</button>
+    </div>
+
+    <div class="sync-box">
+      <div class="sync-status">
+        <span id="syncSpinner" class="spinner" style="display:none;color:var(--green);"></span>
+        <span id="syncText">Auto-scrape & save audio: Idle • Saved: 0</span>
+      </div>
+      <div class="sync-actions">
+        <button class="btn-start" onclick="startAutoSync()">Auto-Scrape & Save</button>
+        <button class="btn-stop" onclick="stopAutoSync()">Stop</button>
+      </div>
+    </div>
+
+    <div class="cats" id="cats">
+      {% for k, v in categories.items() %}
+      <button class="cat {% if loop.first %}active{% endif %}" onclick="setCat('{{ k }}', this)">{{ v.label }}</button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="sentinel" id="sentinel"><span class="spinner"></span>Scroll down for more latest music...</div>
+
+  <div class="dock" id="dock">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:.82rem;">
+      <strong id="dockTitle">Preparing audio...</strong>
+      <button onclick="stopAudio()" style="background:#1e293b;color:#fff;border:none;border-radius:6px;padding:4px 10px;">Close</button>
+    </div>
+    <div id="dockMeta" class="dock-meta"></div>
+    <audio id="aud" controls preload="auto"></audio>
+  </div>
+  <script>
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installBtn").classList.add("visible");
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("installBtn").classList.remove("visible");
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+    }
+
+    let viewMode = "audio", cat = "all_eam", q = "";
+    let currentPage = 1, isLoadingMore = false, renderedIds = new Set();
+
+    function attachAudioEvents(aud, sourceLabel, ytUrl) {
+      const setMeta = (label) => {
+        const meta = document.getElementById("dockMeta");
+        if (meta) meta.textContent = `${label} • ${sourceLabel}`;
+      };
+      aud.onloadedmetadata = () => setMeta("Ready");
+      aud.oncanplay = () => setMeta("Ready");
+      aud.onplaying = () => setMeta("Playing");
+      aud.onerror = () => {
+        if (!aud.duration || isNaN(aud.duration)) {
+          const meta = document.getElementById("dockMeta");
+          if (meta) {
+            meta.innerHTML = ytUrl
+              ? `Direct stream blocked — <a href="${ytUrl}" target="_blank" rel="noopener" style="color:#38bdf8;">Open on YouTube</a>`
+              : "Audio stream unavailable.";
+          }
+        }
+      };
+    }
+
+    function playAudioUrl(srcUrl, title, sourceLabel = "Audio Stream", ytUrl = "") {
+      const dock = document.getElementById("dock");
+      const aud = document.getElementById("aud");
+      dock.classList.add("open");
+      document.getElementById("dockTitle").textContent = title;
+      document.getElementById("dockMeta").innerHTML = `<span class="spinner"></span>Buffering ${sourceLabel}...`;
+      attachAudioEvents(aud, sourceLabel, ytUrl);
+      aud.src = srcUrl;
+      aud.play().catch(() => {});
+    }
+
+    async function playTrackAudio(btn, id, title, ytUrl = "") {
+      if (btn && btn.dataset.busy === "1") return;
+      if (btn) {
+        btn.dataset.busy = "1";
+        btn.innerHTML = `<span class="spinner"></span>Play`;
+      }
+
+      const dock = document.getElementById("dock");
+      const aud = document.getElementById("aud");
+      dock.classList.add("open");
+      document.getElementById("dockTitle").textContent = title;
+      document.getElementById("dockMeta").innerHTML = `<span class="spinner"></span>Resolving audio...`;
+      aud.pause();
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 9000);
+
+      try {
+        const res = await fetch(`/api/stream?id=${encodeURIComponent(id)}`, {
+          cache: "no-store",
+          signal: controller.signal
+        });
+        const data = await res.json();
+        if (!res.ok || !data.stream_url) {
+          document.getElementById("dockMeta").innerHTML = ytUrl
+            ? `Stream slow/blocked — <a href="${ytUrl}" target="_blank" rel="noopener" style="color:#38bdf8;">Play on YouTube</a>`
+            : "Audio unavailable.";
+          return;
+        }
+        playAudioUrl(
+          data.stream_url,
+          title,
+          data.source === "offline" ? "Offline Audio" : "Direct Audio Stream",
+          ytUrl
+        );
+      } catch (e) {
+        document.getElementById("dockMeta").innerHTML = ytUrl
+          ? `Timed out — <a href="${ytUrl}" target="_blank" rel="noopener" style="color:#38bdf8;">Play on YouTube</a>`
+          : "Network timeout — tap Play again.";
+      } finally {
+        clearTimeout(timer);
+        if (btn) {
+          btn.dataset.busy = "0";
+          btn.textContent = "Play Audio";
+        }
+      }
+    }
+
+    function stopAudio() {
+      document.getElementById("aud").pause();
+      document.getElementById("dock").classList.remove("open");
+    }
+
+    async function saveToServer(btn, item) {
+      if (btn.dataset.busy === "1") return;
+      btn.dataset.busy = "1";
+      const card = btn.closest(".card");
+      const meter = card ? card.querySelector(".dl-meter") : null;
+      if (card) card.classList.add("busy");
+      if (meter) meter.classList.add("active");
+      btn.innerHTML = `<span class="spinner"></span>Saving...`;
+
+      try {
+        const res = await fetch("/api/save-now", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(item)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "Save failed");
+        btn.textContent = "Saved Offline ✓";
+        await pollWorkerStatus();
+      } catch (e) {
+        btn.textContent = "Retry Save";
+      } finally {
+        if (card) card.classList.remove("busy");
+        if (meter) meter.classList.remove("active");
+        btn.dataset.busy = "0";
+      }
+    }
+
+    async function startAutoSync() {
+      await fetch("/api/auto-sync/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cat, q })
+      });
+      await pollWorkerStatus();
+    }
+
+    async function stopAutoSync() {
+      await fetch("/api/auto-sync/stop", { method: "POST" });
+      await pollWorkerStatus();
+    }
+    async function pollWorkerStatus() {
+      try {
+        const res = await fetch("/api/offline-library", { cache: "no-store" });
+        const data = await res.json();
+        const items = data.items || [];
+        const st = data.worker || {};
+        document.getElementById("libCount").textContent = items.length;
+
+        const spin = document.getElementById("syncSpinner");
+        spin.style.display = st.running ? "inline-block" : "none";
+        const cur = st.current_item ? ` — ${st.current_item}` : "";
+        document.getElementById("syncText").textContent =
+          `${st.status || "Idle"}${cur} • Saved: ${items.length}`;
+
+        if (viewMode === "offline") {
+          renderOfflineGrid(items);
+        }
+      } catch (e) {}
+    }
+
+    function renderOfflineGrid(items) {
+      document.getElementById("sentinel").style.display = "none";
+      const grid = document.getElementById("grid");
+      if (!items.length) {
+        grid.innerHTML = "<p style='color:#94a3b8;padding:12px;'>No offline audio saved yet.</p>";
+        return;
+      }
+      grid.innerHTML = items.map(r => {
+        const safeTitle = (r.title || "Track").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        return `
+          <div class="card">
+            <div class="thumb">
+              <img src="${r.artwork}" alt="${r.title}" loading="lazy">
+              <span class="saved-tag">OFFLINE</span>
+              <span class="dur">${r.duration || "Full"}</span>
+            </div>
+            <div class="body">
+              <div class="title">${r.title}</div>
+              <div class="artist">${r.artist} • AUDIO</div>
+              <div class="actions">
+                <button class="btn-play" onclick="playAudioUrl('${r.offline_url}','${safeTitle}','Offline Audio')">
+                  Play Offline
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function makeCardHtml(r) {
+      const payload = encodeURIComponent(JSON.stringify({
+        id: r.id, title: r.title, artist: r.artist, duration: r.duration
+      }));
+      const safeTitle = r.title.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      const ytUrl = (r.links && r.links.youtube) ? r.links.youtube : "";
+      const safeYt = ytUrl.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      return `
+        <div class="card">
+          <div class="thumb">
+            <img src="${r.artwork}" alt="${r.title}" loading="lazy">
+            ${r.saved_offline ? `<span class="saved-tag">SAVED</span>` : ""}
+            <span class="dur">${r.duration}</span>
+          </div>
+          <div class="body">
+            <div class="title">${r.title}</div>
+            <div class="artist">${r.artist}</div>
+            <div class="links">
+              <a href="${r.links.youtube}" target="_blank" rel="noopener">YouTube</a>
+              <a href="${r.links.facebook}" target="_blank" rel="noopener">Facebook</a>
+              <a href="${r.links.tiktok}" target="_blank" rel="noopener">TikTok</a>
+              <a href="${r.links.spotify}" target="_blank" rel="noopener">Spotify</a>
+              <a href="${r.links.audiomack}" target="_blank" rel="noopener">Audiomack</a>
+            </div>
+            <div class="dl-meter"><div class="dl-bar"></div></div>
+            <div class="actions">
+              <button class="btn-play" onclick="playTrackAudio(this, '${r.id}', '${safeTitle}', '${safeYt}')">
+                Play Audio
+              </button>
+              <button class="btn-save" onclick='saveToServer(this, JSON.parse(decodeURIComponent("${payload}")))'>
+                ${r.saved_offline ? "Re-Save" : "Save Offline"}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadFeed(reset = true) {
+      await pollWorkerStatus();
+      if (viewMode === "offline") return;
+      if (isLoadingMore) return;
+      isLoadingMore = true;
+
+      const grid = document.getElementById("grid");
+      const sentinel = document.getElementById("sentinel");
+      sentinel.style.display = "block";
+      sentinel.innerHTML = `<span class="spinner"></span>Loading more latest tracks...`;
+
+      if (reset) {
+        currentPage = 1;
+        renderedIds = new Set();
+        grid.innerHTML = `<p style='color:#94a3b8;padding:12px;'><span class="spinner"></span>Loading audio...</p>`;
+      }
+
+      try {
+        const res = await fetch(
+          `/api/list?cat=${encodeURIComponent(cat)}&q=${encodeURIComponent(q)}&page=${currentPage}`,
+          { cache: "no-store" }
+        );
+        const rows = await res.json();
+        if (reset) grid.innerHTML = "";
+
+        if (!Array.isArray(rows) || !rows.length) {
+          currentPage += 1;
+          sentinel.innerHTML = `<span class="spinner"></span>Fetching next wave of music...`;
+          isLoadingMore = false;
+          loadFeed(false);
+          return;
+        }
+
+        const freshRows = rows.filter(r => !renderedIds.has(r.id));
+        freshRows.forEach(r => renderedIds.add(r.id));
+
+        if (!freshRows.length) {
+          currentPage += 1;
+          sentinel.innerHTML = `<span class="spinner"></span>Loading next batch...`;
+          isLoadingMore = false;
+          loadFeed(false);
+          return;
+        }
+
+        grid.insertAdjacentHTML("beforeend", freshRows.map(makeCardHtml).join(""));
+        currentPage += 1;
+        sentinel.innerHTML = `<span class="spinner"></span>Keep scrolling for endless music...`;
+      } catch (err) {
+        if (reset) grid.innerHTML = "<p style='color:#94a3b8;padding:12px;'>Could not load audio catalog.</p>";
+        sentinel.textContent = "Scroll down to retry loading more tracks.";
+      } finally {
+        isLoadingMore = false;
+      }
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some(e => e.isIntersecting) && viewMode === "audio") {
+        loadFeed(false);
+      }
+    }, { rootMargin: "300px" });
+    observer.observe(document.getElementById("sentinel"));
+
+    window.addEventListener("scroll", () => {
+      if (viewMode !== "audio" || isLoadingMore) return;
+      if ((window.innerHeight + window.scrollY) >= (document.body.offsetHeight - 400)) {
+        loadFeed(false);
+      }
+    }, { passive: true });
+
+    function setView(mode) {
+      viewMode = mode;
+      document.getElementById("tAudio").classList.toggle("active", mode === "audio");
+      document.getElementById("tOffline").classList.toggle("active", mode === "offline");
+      if (mode === "offline") {
+        pollWorkerStatus();
+      } else {
+        loadFeed(true);
+      }
+    }
+
+    function setCat(c, el) {
+      q = ""; document.getElementById("q").value = "";
+      cat = c;
+      document.querySelectorAll(".cat").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+      viewMode = "audio";
+      document.getElementById("tAudio").classList.add("active");
+      document.getElementById("tOffline").classList.remove("active");
+      loadFeed(true);
+    }
+
+    function searchNow(e) {
+      e.preventDefault();
+      q = document.getElementById("q").value.trim();
+      viewMode = "audio";
+      document.getElementById("tAudio").classList.add("active");
+      document.getElementById("tOffline").classList.remove("active");
+      loadFeed(true);
+    }
+
+    loadFeed(true);
+    setInterval(pollWorkerStatus, 3000);
+  </script>
+</body>
+</html>

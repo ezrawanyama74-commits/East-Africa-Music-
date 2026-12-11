@@ -1,0 +1,6 @@
+offline_library/audio/
+offline_library/catalog.json
+eam.log
+__pycache__/
+*.pyc
+.env

@@ -1,0 +1,19 @@
+{
+  "name": "East Africa Music (EAM)",
+  "short_name": "EAM",
+  "start_url": "http://127.0.0.1:5000/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "orientation": "portrait-primary",
+  "description": "Tanzania Bongo Flava, Swahili Music, Central Cee, Drill & Worship — Full Audio & Video",
+  "icons": [
+    {
+      "src": "icons/eam-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
