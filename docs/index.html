@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>East Africa Music (EAM) — GitHub PWA</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#070b14" />
+  <link rel="icon" type="image/svg+xml" href="./static/icons/eam-icon.svg" />
+  <style>
+    :root {
+      --bg:#070b14; --surface:#0f172a; --card:#131d31;
+      --border:rgba(148,163,184,.2); --text:#f8fafc; --muted:#94a3b8;
+      --gold:#f59e0b; --green:#10b981; --sky:#38bdf8;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+    header {
+      position:sticky; top:0; z-index:20;
+      background:rgba(7,11,20,.96); backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--border); padding:12px 14px;
+    }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .logo {
+      width:42px; height:42px; border-radius:11px;
+      background:linear-gradient(135deg,#10b981,#f59e0b,#ef4444);
+      display:grid; place-items:center; font-weight:900; color:#070b14; flex-shrink:0;
+    }
+    .btn-install {
+      display:none; padding:7px 12px; border-radius:9px; border:1px solid rgba(16,185,129,.45);
+      background:rgba(16,185,129,.16); color:#6ee7b7; font-weight:800; font-size:.78rem; cursor:pointer;
+    }
+    .btn-install.visible { display:inline-block; }
+    .search { display:flex; gap:8px; }
+    input {
+      flex:1; padding:10px 12px; border-radius:10px;
+      border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:.92rem;
+    }
+    .btn-go {
+      padding:10px 15px; border:none; border-radius:10px;
+      background:var(--green); color:#042f2e; font-weight:800; cursor:pointer;
+    }
+    .bar { padding:10px 14px 4px; display:flex; flex-direction:column; gap:8px; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; }
+    .tab {
+      padding:8px 14px; border-radius:9px; border:1px solid var(--border);
+      background:var(--surface); color:var(--muted); font-weight:700; cursor:pointer; font-size:.85rem;
+    }
+    .tab.active { background:var(--gold); color:#111827; border-color:transparent; }
+    .cats { display:flex; flex-wrap:wrap; gap:6px; }
+    .cat {
+      padding:6px 12px; border-radius:999px; border:1px solid var(--border);
+      background:var(--surface); color:var(--muted); font-size:.78rem; font-weight:600; cursor:pointer;
+    }
+    .cat.active { border-color:var(--green); color:var(--text); background:rgba(16,185,129,.14); }
+    .grid {
+      padding:12px 14px 90px;
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px;
+    }
+    .card {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:14px; overflow:hidden; display:flex; flex-direction:column;
+    }
+    .thumb { position:relative; aspect-ratio:16/10; background:#050811; }
+    .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .badge {
+      position:absolute; top:8px; left:8px;
+      background:rgba(16,185,129,.22); border:1px solid rgba(16,185,129,.5); color:#6ee7b7;
+      font-size:.68rem; font-weight:800; padding:3px 8px; border-radius:999px;
+    }
+    .body { padding:12px; display:flex; flex-direction:column; gap:8px; flex:1; }
+    .title { font-weight:700; font-size:.95rem; }
+    .artist { color:var(--muted); font-size:.82rem; }
+    .links { display:flex; flex-wrap:wrap; gap:5px; }
+    .links a {
+      font-size:.7rem; color:#e2e8f0; text-decoration:none;
+      border:1px solid var(--border); padding:4px 7px; border-radius:6px;
+    }
+    .actions { display:flex; gap:8px; margin-top:auto; padding-top:4px; }
+    .btn-open, .btn-save {
+      flex:1; text-align:center; text-decoration:none; border-radius:8px;
+      font-weight:800; font-size:.8rem; padding:10px 8px; cursor:pointer; border:none;
+    }
+    .btn-open { background:rgba(56,189,248,.2); color:var(--sky); border:1px solid rgba(56,189,248,.42); }
+    .btn-save { background:var(--green); color:#042f2e; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div class="brand">
+        <div class="logo">EAM</div>
+        <div>
+          <div style="font-weight:800;font-size:1.1rem;">East Africa Music</div>
+          <div style="font-size:.72rem;color:#94a3b8;">GitHub Pages PWA • Offline Saved Picks</div>
+        </div>
+      </div>
+      <button id="installBtn" class="btn-install" onclick="installPWA()">Install App</button>
+    </div>
+    <form class="search" onsubmit="runSearch(event)">
+      <input id="q" type="search" placeholder="Search artist, Bongo, Swahili, Drill, Worship..." />
+      <button class="btn-go" type="submit">Search</button>
+    </form>
+  </header>
+
+  <div class="bar">
+    <div class="tabs">
+      <button id="tFeed" class="tab active" onclick="switchTab('feed')">Discover</button>
+      <button id="tSaved" class="tab" onclick="switchTab('saved')">Saved Offline (<span id="savedCount">0</span>)</button>
+    </div>
+    <div class="cats" id="cats">
+      <button class="cat active" onclick="pickCat('all', this)">All East Africa & Vibes</button>
+      <button class="cat" onclick="pickCat('bongo', this)">Tanzania & Bongo</button>
+      <button class="cat" onclick="pickCat('swahili', this)">Swahili Music</button>
+      <button class="cat" onclick="pickCat('central_cee', this)">Central Cee</button>
+      <button class="cat" onclick="pickCat('drill', this)">Drill</button>
+      <button class="cat" onclick="pickCat('worship', this)">Worship</button>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <script>
+    const STORAGE_KEY = "eam_github_saved_v1";
+    let deferredPrompt = null;
+    let activeTab = "feed";
+    let activeCat = "all";
+    let searchTerm = "";
+
+    const CATALOG = [
+      { id: "tz1", cat: "bongo", title: "Rayvanny X Calad - TOTO", artist: "Rayvanny & Calad", art: "./static/icons/eam-icon.svg" },
+      { id: "tz2", cat: "bongo", title: "Diamond Platnumz - Nani", artist: "Diamond Platnumz", art: "./static/icons/eam-icon.svg" },
+      { id: "tz3", cat: "bongo", title: "Marioo feat Alikiba - Love Song", artist: "Marioo & Alikiba", art: "./static/icons/eam-icon.svg" },
+      { id: "ke1", cat: "swahili", title: "East African Swahili Vibes Mix", artist: "Swahili Collective", art: "./static/icons/eam-icon.svg" },
+      { id: "ke2", cat: "swahili", title: "Nairobi & Coast Swahili Anthems", artist: "Kenya Music Hub", art: "./static/icons/eam-icon.svg" },
+      { id: "uk1", cat: "central_cee", title: "Central Cee - Sprinter & Daily Duppy Vibes", artist: "Central Cee", art: "./static/icons/eam-icon.svg" },
+      { id: "dr1", cat: "drill", title: "UK & Afro Drill Heat", artist: "Drill Rotation", art: "./static/icons/eam-icon.svg" },
+      { id: "wo1", cat: "worship", title: "Swahili Gospel & Worship Sessions", artist: "East Africa Worship", art: "./static/icons/eam-icon.svg" }
+    ];
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installBtn").classList.add("visible");
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("installBtn").classList.remove("visible");
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    function getSaved() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function setSaved(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      document.getElementById("savedCount").textContent = list.length;
+    }
+
+    function toggleSave(id) {
+      const saved = getSaved();
+      const exists = saved.some(x => x.id === id);
+      if (exists) {
+        setSaved(saved.filter(x => x.id !== id));
+      } else {
+        const found = CATALOG.find(x => x.id === id);
+        if (found) setSaved([found, ...saved]);
+      }
+      render();
+    }
+
+    function platformLinks(item) {
+      const q = encodeURIComponent(`${item.artist} ${item.title}`);
+      return {
+        youtube: `https://www.youtube.com/results?search_query=${q}`,
+        facebook: `https://www.facebook.com/search/videos/?q=${q}`,
+        tiktok: `https://www.tiktok.com/search?q=${q}`,
+        spotify: `https://open.spotify.com/search/${q}`,
+        audiomack: `https://audiomack.com/search?q=${q}`
+      };
+    }
+
+    function render() {
+      const saved = getSaved();
+      const savedIds = new Set(saved.map(x => x.id));
+      document.getElementById("savedCount").textContent = saved.length;
+
+      const list = activeTab === "saved"
+        ? saved
+        : CATALOG.filter(item => {
+            const matchCat = activeCat === "all" || item.cat === activeCat;
+            const matchQ = !searchTerm || `${item.title} ${item.artist}`.toLowerCase().includes(searchTerm.toLowerCase());
+            return matchCat && matchQ;
+          });
+
+      const grid = document.getElementById("grid");
+      if (!list.length) {
+        grid.innerHTML = "<p style='color:#94a3b8;padding:12px;'>No tracks here yet.</p>";
+        return;
+      }
+
+      grid.innerHTML = list.map(item => {
+        const isSaved = savedIds.has(item.id);
+        const links = platformLinks(item);
+        return `
+          <div class="card">
+            <div class="thumb">
+              <img src="${item.art}" alt="${item.title}" loading="lazy" />
+              ${isSaved ? `<span class="badge">SAVED OFFLINE</span>` : ""}
+            </div>
+            <div class="body">
+              <div class="title">${item.title}</div>
+              <div class="artist">${item.artist}</div>
+              <div class="links">
+                <a href="${links.youtube}" target="_blank" rel="noopener">YouTube</a>
+                <a href="${links.facebook}" target="_blank" rel="noopener">Facebook</a>
+                <a href="${links.tiktok}" target="_blank" rel="noopener">TikTok</a>
+                <a href="${links.spotify}" target="_blank" rel="noopener">Spotify</a>
+                <a href="${links.audiomack}" target="_blank" rel="noopener">Audiomack</a>
+              </div>
+              <div class="actions">
+                <a class="btn-open" href="${links.youtube}" target="_blank" rel="noopener">Listen</a>
+                <button class="btn-save" onclick="toggleSave('${item.id}')">
+                  ${isSaved ? "Remove Saved" : "Save Offline"}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById("tFeed").classList.toggle("active", tab === "feed");
+      document.getElementById("tSaved").classList.toggle("active", tab === "saved");
+      render();
+    }
+
+    function pickCat(c, el) {
+      activeCat = c;
+      searchTerm = "";
+      document.getElementById("q").value = "";
+      document.querySelectorAll(".cat").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+      switchTab("feed");
+    }
+
+    function runSearch(e) {
+      e.preventDefault();
+      searchTerm = document.getElementById("q").value.trim();
+      switchTab("feed");
+    }
+
+    render();
+  </script>
+</body>
+</html>
