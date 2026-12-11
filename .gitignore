@@ -1,5 +1,6 @@
 offline_library/audio/
 offline_library/catalog.json
+.github/workflows/
 eam.log
 __pycache__/
 *.pyc
